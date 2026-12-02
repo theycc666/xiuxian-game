@@ -204,4 +204,4 @@ def open_browser():
 if __name__ == "__main__":
     print("服务器正在启动... 请稍候。")
     threading.Timer(1.5, open_browser).start()
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
