@@ -1,0 +1,40 @@
+{
+  "events": [
+    {
+      "id": "find_herb",
+      "weight": 25,
+      "text": "你在山涧边发现一株散发微光的灵草。",
+      "choices": [
+        {"label": "采摘", "effect": {"exp": 30, "item": "灵草"}},
+        {"label": "不打扰它", "effect": {"exp": 10}}
+      ]
+    },
+    {
+      "id": "encounter_beast",
+      "weight": 25,
+      "text": "林间腥风骤起，一头妖兽挡在路前，目露凶光。",
+      "choices": [
+        {"label": "迎战", "effect": {"combat": {"enemy_power": 30, "reward_exp": 50}}},
+        {"label": "转身逃跑", "effect": {"lifespan": -3}}
+      ]
+    },
+    {
+      "id": "mystery_cave",
+      "weight": 10,
+      "text": "你发现一座被藤蔓遮蔽的古洞府，隐约有灵气溢出。",
+      "choices": [
+        {"label": "进入探查", "effect": {"exp": 80, "lifespan": -2}},
+        {"label": "在洞口打坐", "effect": {"exp": 20, "lifespan": -1}},
+        {"label": "离开", "effect": {}}
+      ]
+    },
+    {
+      "id": "nothing",
+      "weight": 40,
+      "text": "四下无事，你行了一段路便返回。",
+      "choices": [
+        {"label": "继续", "effect": {"exp": 5}}
+      ]
+    }
+  ]
+}

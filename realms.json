@@ -1,0 +1,9 @@
+{
+  "realms": [
+    {"name": "凡人", "exp_required": 100, "base_breakthrough": 0.9, "lifespan": 100},
+    {"name": "炼气一层", "exp_required": 200, "base_breakthrough": 0.75, "lifespan": 120},
+    {"name": "炼气二层", "exp_required": 350, "base_breakthrough": 0.65, "lifespan": 140},
+    {"name": "炼气三层", "exp_required": 500, "base_breakthrough": 0.55, "lifespan": 160},
+    {"name": "筑基初期", "exp_required": 800, "base_breakthrough": 0.45, "lifespan": 200}
+  ]
+}

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>凡人修仙传</title>
+    <style>
+        body { background-color: #0f0f15; color: #e0e0e0; font-family: 'Microsoft YaHei', sans-serif; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding-top: 30px; background-image: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #050508 100%); background-size: cover; background-attachment: fixed; }
+        .panel { background: rgba(15, 15, 20, 0.85); backdrop-filter: blur(5px); border: 1px solid #3a3a5a; border-radius: 10px; padding: 30px; box-shadow: 0 0 40px rgba(0, 0, 0, 0.9); width: 800px; box-sizing: border-box; }
+        h1 { color: #00ffcc; text-shadow: 0 0 10px #00ffcc; margin-top: 0; text-align: center; letter-spacing: 2px;}
+        
+        #game-toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: rgba(0, 255, 204, 0.9); color: #000; padding: 15px 40px; border-radius: 0 0 10px 10px; font-weight: bold; font-size: 18px; transition: top 0.5s; z-index: 1000; text-align: center; }
+        #game-toast.show { top: 0; }
+        
+        .allocate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; background: rgba(0,0,0,0.5); padding: 20px; border-radius: 8px; border: 1px solid #4a4a6a;}
+        .attr-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px;}
+        .attr-title { color: #00ffcc; font-weight: bold; font-size: 16px;}
+        .attr-desc { font-size: 12px; color: #888; margin-top: 3px;}
+        .attr-controls { display: flex; align-items: center; gap: 10px; }
+        .attr-btn { width: 30px; height: 30px; background: #2a2a3e; border: 1px solid #00ffcc; color: #00ffcc; border-radius: 5px; font-size: 18px; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center;}
+        .attr-btn:hover { background: #00ffcc; color: #000; box-shadow: 0 0 10px #00ffcc;}
+        .attr-btn:disabled { border-color: #555; color: #555; cursor: not-allowed; box-shadow: none;}
+        .allocated-val { color: #ffcc00; font-weight: bold; font-size: 18px; width: 30px; text-align: center; }
+
+        .dashboard { display: flex; justify-content: space-between; background: rgba(20, 20, 30, 0.9); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #4a4a6a; flex-wrap: wrap; gap: 10px;}
+        .attr-item { font-size: 14px; color: #aaa; width: 30%; margin-bottom: 5px;}
+        .attr-item span { color: #00ffcc; font-weight: bold; font-size: 16px; }
+        .attr-item .danger { color: #ff4d4d; }
+        .attr-item .gold { color: #ffcc00; }
+        
+        /* 进度条 */
+        .exp-bar-bg { width: 100%; height: 10px; background: #1a1a2e; border-radius: 5px; margin-top: 5px; overflow: hidden; border: 1px solid #333;}
+        .exp-bar-fill { height: 100%; background: linear-gradient(90deg, #00ffcc, #00aa88); width: 0%; transition: width 0.3s; }
+        
+        #story-text { line-height: 2; font-size: 16px; color: #d0d0d0; white-space: pre-wrap; margin-bottom: 30px; text-indent: 2em; background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 8px; border-left: 3px solid #00ffcc; }
+        
+        button.action-btn { width: 100%; padding: 15px; background: rgba(30, 30, 40, 0.9); color: #fff; border: 1px solid #4a4a6a; border-radius: 5px; cursor: pointer; font-size: 16px; transition: all 0.3s; text-align: left; margin-bottom: 10px;}
+        button.action-btn:hover { background: #00ffcc; color: #000; border-color: #00ffcc; box-shadow: 0 0 20px #00ffcc; transform: scale(1.02); }
+        button.action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        
+        .item-common { color: #fff; } .item-uncommon { color: #1eff00; } .item-rare { color: #0070dd; } .item-epic { color: #a335ee; } .item-legendary { color: #ff8000; }
+        
+        #breakthrough-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.9); display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 999; }
+        #breakthrough-overlay h1 { font-size: 60px; color: #ffcc00; text-shadow: 0 0 30px #ffcc00; animation: zoomIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes zoomIn { 0% { transform: scale(0.1); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0% { transform: translate(2px, 2px) rotate(0deg); } 10% { transform: translate(-2px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(2px, -1px) rotate(1deg); } 50% { transform: translate(-2px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-2px, -1px) rotate(1deg); } 90% { transform: translate(2px, 2px) rotate(0deg); } 100% { transform: translate(2px, -2px) rotate(-1deg); } }
+        .shake { animation: shake 0.5s; animation-iteration-count: 1; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="game-toast">提示信息</div>
+
+    <div class="panel" id="setup-panel">
+        <h1>逆命·修仙</h1>
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #aaa;">道号（名字）</label>
+            <input type="text" id="player-name" placeholder="输入你的名字" style="width: 100%; padding: 12px; background: #0a0a0f; border: 1px solid #4a4a6a; color: #fff; border-radius: 5px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #aaa;">选择种族</label>
+            <select id="player-race" style="width: 100%; padding: 12px; background: #0a0a0f; border: 1px solid #4a4a6a; color: #fff; border-radius: 5px; box-sizing: border-box;">
+                <option value="human">人族 —— 你的同门师妹在等你</option>
+                <option value="spirit">灵族 —— 你的结发道侣在等你</option>
+                <option value="demon">妖族 —— 你的贴身护卫在等你</option>
+            </select>
+        </div>
+        <button class="action-btn" onclick="goToAllocate()" style="text-align: center; background: #00ffcc; color: #000; font-weight: bold; border: none;">下一步：分配天赋</button>
+    </div>
+
+    <div class="panel hidden" id="allocate-panel">
+        <h1>重塑道基</h1>
+        <p style="text-align: center; color: #aaa; margin-bottom: 10px;">你只剩下最后 <span style="color:#ffcc00; font-size:24px; font-weight:bold;">10</span> 点灵魂之力，你想将其注入哪里？</p>
+        
+        <div class="allocate-grid">
+            <div class="attr-row"><div><div class="attr-title">体魄</div><div class="attr-desc">决定生命与防御。</div></div><div class="attr-controls"><button class="attr-btn" onclick="changeAttr('constitution', -1)">-</button><span class="allocated-val" id="val-constitution">0</span><button class="attr-btn" onclick="changeAttr('constitution', 1)">+</button></div></div>
+            <div class="attr-row"><div><div class="attr-title">灵力</div><div class="attr-desc">决定法术伤害。</div></div><div class="attr-controls"><button class="attr-btn" onclick="changeAttr('spirit', -1)">-</button><span class="allocated-val" id="val-spirit">0</span><button class="attr-btn" onclick="changeAttr('spirit', 1)">+</button></div></div>
+            <div class="attr-row"><div><div class="attr-title">神识</div><div class="attr-desc">决定暴击与洞察。</div></div><div class="attr-controls"><button class="attr-btn" onclick="changeAttr('mind', -1)">-</button><span class="allocated-val" id="val-mind">0</span><button class="attr-btn" onclick="changeAttr('mind', 1)">+</button></div></div>
+            <div class="attr-row"><div><div class="attr-title">悟性</div><div class="attr-desc">决定突破率。</div></div><div class="attr-controls"><button class="attr-btn" onclick="changeAttr('wisdom', -1)">-</button><span class="allocated-val" id="val-wisdom">0</span><button class="attr-btn" onclick="changeAttr('wisdom', 1)">+</button></div></div>
+            <div class="attr-row"><div><div class="attr-title">气运</div><div class="attr-desc">决定掉落与奇遇。</div></div><div class="attr-controls"><button class="attr-btn" onclick="changeAttr('luck', -1)">-</button><span class="allocated-val" id="val-luck">0</span><button class="attr-btn" onclick="changeAttr('luck', 1)">+</button></div></div>
+            <div class="attr-row"><div><div class="attr-title">魅力</div><div class="attr-desc">决定 NPC 好感与遭遇。</div></div><div class="attr-controls"><button class="attr-btn" onclick="changeAttr('charm', -1)">-</button><span class="allocated-val" id="val-charm">0</span><button class="attr-btn" onclick="changeAttr('charm', 1)">+</button></div></div>
+        </div>
+        
+        <div style="text-align: right; margin-bottom: 20px; font-size: 18px;">剩余点数: <span id="points-left" style="color: #ffcc00; font-weight: bold;">10</span></div>
+        <button class="action-btn" id="start-btn" onclick="startGame()" style="text-align: center; background: #00ffcc; color: #000; font-weight: bold; border: none; opacity: 0.5;" disabled>踏入死局</button>
+    </div>
+
+    <div class="panel hidden" id="story-panel">
+        <div class="dashboard">
+            <div class="attr-item" style="width: 100%; border-bottom: 1px solid #333; padding-bottom: 5px; margin-bottom: 5px;">
+                境界: <span id="ui-realm" style="font-size: 18px;">凡人</span> | 资质: <span id="ui-root">--</span> 
+                | 修为: <span id="ui-exp" style="color:#00ffcc;">0</span>/<span id="ui-exp-needed">100</span>
+            </div>
+            <div class="exp-bar-bg"><div class="exp-bar-fill" id="exp-fill"></div></div>
+            
+            <div class="attr-item" style="margin-top: 10px;">体魄: <span id="ui-constitution">5</span></div>
+            <div class="attr-item">灵力: <span id="ui-spirit">5</span></div>
+            <div class="attr-item">神识: <span id="ui-mind">5</span></div>
+            <div class="attr-item">悟性: <span id="ui-wisdom">5</span></div>
+            <div class="attr-item">气运: <span id="ui-luck">5</span></div>
+            <div class="attr-item">魅力: <span id="ui-charm">5</span></div>
+            <div class="attr-item">心境: <span id="ui-xinjing">10</span></div>
+            <div class="attr-item">业障: <span class="danger" id="ui-yezhang">0</span></div>
+            <div class="attr-item">灵石: <span class="gold" id="ui-lingshi">10</span></div>
+            <div class="attr-item" id="ui-tags" style="width: 100%; border-top: 1px solid #333; padding-top: 5px; margin-top: 5px;">因果: 无</div>
+        </div>
+
+        <h2 style="text-align: center; margin-top: 0; color: #ff4d4d; text-shadow: 0 0 10px #ff4d4d;">剩余寿元：<span id="days-left">30</span> 天</h2>
+        <div id="story-text">文本加载中...</div>
+        <div id="choices-box"></div>
+        <div style="margin-top:20px; font-size:14px; color:#888; border-top: 1px solid #333; padding-top: 10px;" id="inventory-box">储物戒: 空</div>
+    </div>
+
+    <div id="breakthrough-overlay">
+        <h1 id="breakthrough-title">突破成功！</h1>
+        <h2 id="breakthrough-subtitle" style="color:#fff;">晋升炼气一层</h2>
+    </div>
+
+    <script>
+        let currentPlayerName = "";
+        let currentRace = "";
+        let allocated = { constitution: 0, spirit: 0, mind: 0, wisdom: 0, luck: 0, charm: 0 };
+        let pointsLeft = 10;
+
+        function showToast(msg, color = "#00ffcc") {
+            const toast = document.getElementById('game-toast');
+            toast.innerText = msg; toast.style.background = color;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function goToAllocate() {
+            const name = document.getElementById('player-name').value;
+            if (!name) { showToast("请输入道号！", "#ff4d4d"); return; }
+            currentPlayerName = name;
+            currentRace = document.getElementById('player-race').value;
+            document.getElementById('setup-panel').classList.add('hidden');
+            document.getElementById('allocate-panel').classList.remove('hidden');
+        }
+
+        function changeAttr(attr, val) {
+            if (val > 0 && pointsLeft <= 0) return;
+            if (val < 0 && allocated[attr] <= 0) return;
+            allocated[attr] += val; pointsLeft -= val;
+            document.getElementById(`val-${attr}`).innerText = allocated[attr];
+            document.getElementById('points-left').innerText = pointsLeft;
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = pointsLeft !== 0;
+            startBtn.style.opacity = pointsLeft === 0 ? 1 : 0.5;
+        }
+
+        async function startGame() {
+            const res = await fetch('/api/create', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: currentPlayerName, race: currentRace, path: "sword", attrs: allocated })
+            });
+            const data = await res.json();
+            showToast(`天道推演：你觉醒的资质为【${data.spirit_root}】！`, "#ffcc00");
+            
+            document.getElementById('allocate-panel').classList.add('hidden');
+            document.getElementById('story-panel').classList.remove('hidden');
+            loadStory();
+        }
+
+        async function loadStory() {
+            const response = await fetch(`/api/story/${currentPlayerName}`);
+            const data = await response.json();
+            if (data.error) { showToast(data.error, "#ff4d4d"); location.reload(); return; }
+                        // 【飞升大结局判定】
+            if (data.title === "灵界·降临") {
+                document.getElementById('story-panel').classList.add('hidden');
+                document.getElementById('ascension-overlay').style.display = 'flex';
+                return; 
+            }
+            const state = data.player_state; const attrs = state.attributes;
+            
+            // 更新面板
+            document.getElementById('ui-realm').innerText = state.realm;
+            document.getElementById('ui-root').innerText = state.spirit_root;
+            document.getElementById('ui-exp').innerText = state.exp;
+            document.getElementById('ui-exp-needed').innerText = state.exp_needed;
+            document.getElementById('exp-fill').style.width = `${(state.exp / state.exp_needed) * 100}%`;
+            
+            document.getElementById('ui-constitution').innerText = attrs["体魄"];
+            document.getElementById('ui-spirit').innerText = attrs["灵力"];
+            document.getElementById('ui-mind').innerText = attrs["神识"];
+            document.getElementById('ui-wisdom').innerText = attrs["悟性"];
+            document.getElementById('ui-luck').innerText = attrs["气运"];
+            document.getElementById('ui-charm').innerText = attrs["魅力"];
+            document.getElementById('ui-xinjing').innerText = attrs["心境"];
+            document.getElementById('ui-yezhang').innerText = attrs["业障"];
+            document.getElementById('ui-lingshi').innerText = attrs["灵石"];
+            
+            let tagsHtml = state.tags.length > 0 ? state.tags.map(tag => `<span style="color:#00ffcc">[${tag}]</span>`).join('') : '无';
+            document.getElementById('ui-tags').innerHTML = `因果: ${tagsHtml}`;
+
+            let itemsHtml = state.inventory.length > 0 ? state.inventory.map(item => `<span class="item-${item.rarity}" style="margin-right:8px;">[${item.name}]</span>`).join('') : '空';
+            document.getElementById('inventory-box').innerHTML = `储物戒: ${itemsHtml}`;
+
+            document.getElementById('days-left').innerText = data.days_left;
+            document.getElementById('story-text').innerText = data.description;
+            
+            const choicesBox = document.getElementById('choices-box'); choicesBox.innerHTML = '';
+            data.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = "action-btn"; btn.innerText = choice.text;
+                btn.onclick = () => handleChoice(choice, choicesBox);
+                choicesBox.appendChild(btn);
+            });
+        }
+
+        async function handleChoice(choice, choicesBox) {
+            const allBtns = choicesBox.querySelectorAll('button'); allBtns.forEach(b => b.disabled = true);
+            const res = await fetch('/api/choose', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ player_name: currentPlayerName, choice_id: choice.id })
+            });
+            const data = await res.json();
+            if (data.status === 'reset') { location.reload(); return; }
+
+            if (data.breakthrough_msg) {
+                const overlay = document.getElementById('breakthrough-overlay');
+                const title = document.getElementById('breakthrough-title');
+                const subtitle = document.getElementById('breakthrough-subtitle');
+                title.innerText = "突破成功！"; title.style.color = "#ffcc00";
+                subtitle.innerText = data.breakthrough_msg;
+                overlay.style.display = 'flex';
+                setTimeout(() => { overlay.style.display = 'none'; loadStory(); }, 2500);
+                return;
+            }
+            setTimeout(() => { loadStory(); }, 600);
+        }
+    </script>
+    <!-- 飞升大结局专属遮罩 -->
+    <div id="ascension-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle, #050505 0%, #1a1a2e 100%); display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 9999;">
+        <h1 style="font-size: 70px; color: #00ffcc; text-shadow: 0 0 40px #00ffcc; letter-spacing: 10px; margin-bottom: 20px; animation: zoomIn 1.5s ease-out;">飞升·灵界</h1>
+        <h2 style="font-size: 24px; color: #fff; opacity: 0.8; margin-bottom: 40px;">【第一章 · 凡人逆命 完】</h2>
+        <button onclick="location.reload()" style="padding: 15px 40px; font-size: 18px; background: transparent; color: #ffcc00; border: 2px solid #ffcc00; border-radius: 5px; cursor: pointer; transition: 0.3s;" onmouseover="this.style.background='#ffcc00'; this.style.color='#000';" onmouseout="this.style.background='transparent'; this.style.color='#ffcc00';">开启新的一世轮回</button>
+    </div>
+</body>
+</html>
